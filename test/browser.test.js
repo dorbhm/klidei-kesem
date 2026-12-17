@@ -110,7 +110,7 @@ var SIZES = { phoneL: [800, 360], phoneP: [360, 780], tabletL: [1280, 800], tabl
     await sleep(1300); await shot(page, 'home-' + key);
     await tap(page, '.tile.t-songs');
     var lib = await page.evaluate(function () { return { songs: document.querySelectorAll('.song').length, levels: document.querySelectorAll('.level').length, visible: !document.getElementById('scr-songs').hidden }; });
-    ok(key + ': library lists all songs in 5 levels', lib.visible && lib.songs === 20 && lib.levels === 5, lib.songs + ' songs');
+    ok(key + ': library lists all songs in 5 levels', lib.visible && lib.songs === 21 && lib.levels === 5, lib.songs + ' songs');
     if (key === 'phoneL' || key === 'tabletL') await shot(page, 'songs-' + key);
     await page.close();
   }
@@ -170,6 +170,13 @@ var SIZES = { phoneL: [800, 360], phoneP: [360, 780], tabletL: [1280, 800], tabl
   var cnt = await p.evaluate(function () { var g = KK.PS.ctl.game; return { state: g.state, pos: g.pos, count: !document.getElementById('p-count').hidden, n: document.getElementById('p-count').textContent, pause: !document.getElementById('s-pause').hidden }; });
   ok('a count-in runs before the first note', cnt.state === 'count' && cnt.pos < 0 && cnt.count, 'shows "' + cnt.n + '"');
   await shot(p, 'countin-phoneL');
+  await tap(p, '#p-ctl [data-act="spd"][data-v="-10"]'); await tap(p, '#p-ctl [data-act="spd"][data-v="-10"]'); await sleep(80);
+  var sp = await p.evaluate(function () { var c = KK.PS.ctl, r = document.getElementById('p-ctl').getBoundingClientRect(), b = document.getElementById('s-spd').getBoundingClientRect(); return { ctl: c.speed, game: c.game.speed, label: document.getElementById('s-spd').textContent, saved: KK.Store.settings.speed, inside: b.left >= 0 && b.right <= innerWidth && r.right <= innerWidth + 1 && r.left >= -1 }; });
+  ok('the speed buttons slow the running song down (100% → 80%), show it and remember it', sp.ctl === 0.8 && sp.game === 0.8 && /80%/.test(sp.label) && sp.saved === 0.8 && sp.inside, JSON.stringify(sp));
+  for (var si = 0; si < 8; si++) await tap(p, '#p-ctl [data-act="spd"][data-v="-10"]');
+  var sp2 = await p.evaluate(function () { return KK.PS.ctl.game.speed; });
+  ok('the speed stops at 30%', sp2 === 0.3, String(sp2));
+  await tap(p, '#p-ctl [data-act="spd"][data-v="10"]'); await p.evaluate(function () { KK.PS.ctl.setSpeed(1); });
   // pause / resume
   await tap(p, '#s-pause'); await sleep(250);
   var pz = await p.evaluate(function () { var g = KK.PS.ctl.game, a = g.pos; return new Promise(function (r) { setTimeout(function () { r({ paused: g.isPaused(), moved: g.pos !== a }); }, 300); }); });

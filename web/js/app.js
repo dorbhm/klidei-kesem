@@ -3,7 +3,7 @@
   'use strict';
   var KK = root.KK = root.KK || {};
   var M = KK.Music, A = KK.Audio;
-  KK.VERSION = '1.2.1';
+  KK.VERSION = '1.2.2';
 
   function $(id) { return document.getElementById(id); }
   KK.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -19,7 +19,7 @@
   function jget(k, def) { var s = lsGet(k); if (s == null) return def; try { return JSON.parse(s); } catch (e) { return def; } }
 
   var Store = KK.Store = {
-    settings: { labels: 'he', sound: 'piano', sync: 0, practice: 'learn', hand: 'melody', speed: 0.75, ytLevel: 'easy', micOk: false, metro: false, metroVol: 0.6, freeBpm: 90, colors: 'clean' },
+    settings: { labels: 'he', sound: 'piano', sync: 0, practice: 'learn', hand: 'melody', speed: 0.6, ytLevel: 'easy', micOk: false, metro: false, metroVol: 0.6, freeBpm: 90, colors: 'clean' },
     progress: {}, scores: {},
     load: function () {
       var s = jget('kk.settings', {}), k, d = Store.settings;
@@ -29,7 +29,7 @@
       oneOf('colors', ['clean', 'rainbow'], 'clean'); M.rainbow = d.colors === 'rainbow';
       oneOf('labels', ['he', 'en', 'none'], 'he'); oneOf('sound', ['piano', 'bells', 'organ'], 'piano');
       oneOf('practice', ['watch', 'learn', 'play'], 'learn'); oneOf('hand', ['melody', 'chords', 'both'], 'melody');
-      oneOf('speed', [0.5, 0.75, 1], 0.75); oneOf('ytLevel', ['mel', 'easy', 'mid', 'pro'], 'easy');
+      if (!(d.speed >= 0.3 && d.speed <= 1.2)) d.speed = 0.6; d.speed = Math.round(d.speed * 20) / 20; oneOf('ytLevel', ['mel', 'easy', 'mid', 'pro'], 'easy');
       if (!(d.sync >= -0.5 && d.sync <= 0.5)) d.sync = 0;
       if (!(d.metroVol >= 0 && d.metroVol <= 1)) d.metroVol = 0.6;
       if (!(d.freeBpm >= 40 && d.freeBpm <= 200)) d.freeBpm = 90;
@@ -427,6 +427,9 @@
     env.showSide(false);
     env.setTitle('<span class="em">' + this.song.emoji + '</span><span class="tt">' + esc(this.song.title) + '</span>');
     env.setControls('<button class="chip" data-act="sheet" id="s-chip"></button>' +
+      '<span class="metro spd" dir="ltr"><button class="ibtn" data-act="spd" data-v="-10" aria-label="לאט יותר">−</button>' +
+      '<span class="chip spdv" id="s-spd" aria-live="polite"></span>' +
+      '<button class="ibtn" data-act="spd" data-v="10" aria-label="מהר יותר">+</button></span>' +
       '<button class="ibtn" data-act="metro" id="s-metro" aria-label="מטרונום" aria-pressed="false">' + ICON_METRO + '</button>' +
       '<button class="ibtn" data-act="restart" aria-label="מההתחלה">' + ICON_RESTART + '</button>' +
       '<button class="ibtn" data-act="pause" id="s-pause" aria-label="השהיה">' + ICON_PAUSE + '</button>');
@@ -463,7 +466,23 @@
       var bs = $(x[0]).querySelectorAll('button');
       for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-v') === x[1]);
     });
+    this.syncSpeed();
     this.syncMetro();
+  };
+  SongCtl.prototype.syncSpeed = function () {
+    var el = $('s-spd'), pct = Math.round(this.speed * 100);
+    if (el) el.innerHTML = '<small>מהירות</small><bdi dir="ltr">' + pct + '%</bdi>';
+    var bs = $('p-ctl').querySelectorAll('[data-act="spd"]');
+    if (bs.length === 2) { bs[0].disabled = pct <= 30; bs[1].disabled = pct >= 120; }
+  };
+  /* the speed can change while a song runs: the game reads it every frame */
+  SongCtl.prototype.setSpeed = function (v) {
+    v = Math.max(0.3, Math.min(1.2, Math.round(v * 20) / 20));
+    if (v === this.speed) return;
+    this.speed = v; if (this.game) this.game.speed = v;
+    this.env.settings.speed = v; this.env.saveSettings();
+    this.syncSheet();
+    if (A.metroOn()) A.metroSetBpm(this.song.bpm * v);
   };
   SongCtl.prototype.syncMetro = function () {
     var st = this.env.settings, on = !!st.metro, pct = Math.round(st.metroVol * 100);
@@ -494,7 +513,7 @@
     var p = PRACTICE[this.practice];
     $('s-chip').innerHTML = '<span>' + p[0] + '</span>' + p[1] + '<i>' + HAND[this.hand] + '</i>';
     $('s-pause').hidden = this.practice === 'learn';
-    A.metroStop(); this.syncMetro();
+    A.metroStop(); this.syncSpeed(); this.syncMetro();
     $('s-pause').innerHTML = ICON_PAUSE;
     env.msg(this.practice === 'learn' ? 'לוחצים על הקליד המסומן' : this.practice === 'watch' ? 'מקשיבים ומסתכלים' : 'מתכוננים…', 2600);
   };
@@ -505,7 +524,7 @@
     this.env.score(g.score, g.streak, g.practice !== 'watch');
   };
   SongCtl.prototype.keyDown = function (m) { if (this.game) this.game.keyDown(m); };
-  SongCtl.prototype.act = function (name) {
+  SongCtl.prototype.act = function (name, v) {
     var g = this.game;
     if (name === 'sheet') {
       if (this.sheetOpen) { this.back(); return; }
@@ -519,6 +538,7 @@
       var st = this.env.settings; st.metro = !st.metro; this.env.saveSettings(); this.syncMetro();
       if (st.metro && this.practice !== 'learn') A.click(true, st.metroVol);
     }
+    else if (name === 'spd') this.setSpeed(this.speed + parseInt(v, 10) / 100);
     else if (name === 'restart') this.start();
     else if (name === 'pause' && g) {
       if (g.isPaused()) { g.resume(); $('s-pause').innerHTML = ICON_PAUSE; }

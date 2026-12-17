@@ -20,8 +20,8 @@ set -Eeuo pipefail
 
 # ============================== configuration (edit here) ==============================
 APP_ID="${APP_ID:-com.klideikesem.piano}"   # must equal package="" in AndroidManifest.xml
-VERSION_CODE="${VERSION_CODE:-5}"
-VERSION_NAME="${VERSION_NAME:-1.2.1}"
+VERSION_CODE="${VERSION_CODE:-6}"
+VERSION_NAME="${VERSION_NAME:-1.2.2}"
 MIN_SDK="${MIN_SDK:-24}"
 TARGET_SDK="${TARGET_SDK:-34}"
 COMPILE_SDK="${COMPILE_SDK:-34}"            # 34 (Google aapt2) or 36 (uses the Apktool aapt2 build)

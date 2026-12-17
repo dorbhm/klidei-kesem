@@ -138,6 +138,11 @@
       melody: 'R:.5 E4:.5 A4:.5 C5:.5 | E5:2 | C5:1.5 B4:.5 | B4:.5 A4:1.5 | R:.5 A4:.5 C5:.5 E5:.5 | A5:2 | F5:1.5 E5:.5 | E5:.5 D5:1.5 | ' +
               'R:.5 D5:.5 E5:.5 F5:.5 | E5:1.5 B4:.5 | E5:1.5 D5:.5 | D5:.5 C5:1.5 | R:.5 B4:.5 C5:.5 D5:.5 | E5 D5 | C5 B4 | E5:.75 D5:.25 C5:.5 B4:.5 | A4:2',
       chords: 'N:2 Am:2 E7:2 Am:2 Am:2 Dm:2 Dm:2 Dm:2 Dm:2 E7:2 E7:2 Am:2 Dm:2 E7:2 E7:2 E7:2 Am:2' },
+    /* folk tune (words by L. Kipnis are not included) */
+    { id: 'hanukkah', title: 'חנוכה, חנוכה', emoji: '🕎', level: 2, bpm: 92, beatsPerBar: 2,
+      melody: 'G4:.5 E4:.5 G4 | G4:.5 E4:.5 G4 | E4:.5 G4:.5 C5:.5 B4:.5 | A4:2 | F4:.5 D4:.5 F4 | F4:.5 D4:.5 F4 | D4:.5 F4:.5 B4:.5 A4:.5 | G4:2 | ' +
+              'G4:.5 E4:.5 G4 | G4:.5 E4:.5 G4 | E4:.5 G4:.5 C5:.5 B4:.5 | A4:2 | B4:.5 B4:.5 B4 | B4:.5 B4:.5 B4 | B4:.5 G4:.5 A4:.5 B4:.5 | C5:2',
+      chords: 'C:2 C:2 C:2 F:2 Dm:2 Dm:2 G:2 C:2 C:2 C:2 C:2 F:2 G:2 G:2 G:2 C:2' },
     { id: 'bus', title: 'גלגלי האוטובוס', emoji: '🚌', level: 2, bpm: 108, beatsPerBar: 4,
       melody: 'R:3 G3 | C4 C4:.5 C4:.5 C4 E4 | G4 E4 C4:2 | D4 B3 G3:2 | G4 E4 C4 G3 | C4 C4:.5 C4:.5 C4 E4 | G4 E4 C4:2 | D4:2 G3 G3 | C4:4',
       chords: 'N:4 C:4 C:4 G:4 C:4 C:4 C:4 G:4 C:4' },
