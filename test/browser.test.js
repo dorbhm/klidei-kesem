@@ -497,7 +497,7 @@ var SIZES = { phoneL: [800, 360], phoneP: [360, 780], tabletL: [1280, 800], tabl
   console.log('\n# updates (mock Android bridge)');
   var u = await newPage(SIZES.tabletL);
   var u0 = await u.evaluate(function () { document.getElementById('btn-update').click(); return { open: !document.getElementById('ov-settings').hidden, msg: document.getElementById('upd-msg').textContent, ver: document.getElementById('upd-ver').textContent }; });
-  ok('browser build: the update button explains that updates work in the installed app', u0.open && /באפליקציה המותקנת/.test(u0.msg) && u0.ver === '1.1.0', u0.msg);
+  ok('browser build: the update button explains that updates work in the installed app', u0.open && /באפליקציה המותקנת/.test(u0.msg) && /^1\.2\.\d+$/.test(u0.ver), u0.msg);
   var u1 = await u.evaluate(async function () {
     var calls = [], latest = '1.2.0';
     window.AndroidBridge = {
@@ -528,7 +528,7 @@ var SIZES = { phoneL: [800, 360], phoneP: [360, 780], tabletL: [1280, 800], tabl
   await tap(sp, '#btn-settings'); await sleep(150);
   await tap(sp, '#set-labels [data-v="en"]');
   var se = await sp.evaluate(function () { document.querySelector('.diag').open = true; return { labels: KK.Store.settings.labels, diag: document.getElementById('set-diag').textContent, back: KK.onBack(), closed: document.getElementById('ov-settings').hidden }; });
-  ok('settings: note names switch to C-D-E and persist; diagnostics report is filled; back closes', se.labels === 'en' && /KlideiKesem 1\.1\.0/.test(se.diag) && se.back && se.closed);
+  ok('settings: note names switch to C-D-E and persist; diagnostics report is filled; back closes', se.labels === 'en' && /KlideiKesem 1\.2\.\d/.test(se.diag) && se.back && se.closed);
   await tap(sp, '#btn-settings'); await sleep(150); await shot(sp, 'settings-phoneP');
   await sp.close();
 
