@@ -124,7 +124,9 @@
     this.grabTitle();
     var cov = this.tl ? this.tl.coverage() : 0;
     if (cov > 0.08) { this.setMode('play'); this.status('הקוביות מוכנות. לחצו ▶ בסרטון ונגנו יחד.'); }
-    else { this.status('לחצו "להקשיב לשיר" כדי שאזהה את האקורדים.'); this.env.$('yt-mode').classList.add('ask'); }
+    else { this.status('לחצו "להקשיב לשיר" כדי שאזהה את האקורדים.'); this.env.$('yt-mode').classList.add('ask');
+      if (this.demo) { var me = this; setTimeout(function () { if (!me.dead && me.mode !== 'live' && !me.starting) me.startLive(); }, 700); }   // the simulator shows the whole flow by itself
+    }
     this.updateRate();
   };
 

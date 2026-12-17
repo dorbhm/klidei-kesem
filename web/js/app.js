@@ -224,7 +224,7 @@
         if (!id) { err.textContent = $('yt-url').value.trim() ? 'זה לא נראה כמו קישור לסרטון ביוטיוב. נסו להעתיק שוב דרך "שיתוף".' : 'קודם מדביקים כאן קישור לסרטון.'; err.hidden = false; return; }
         err.hidden = true; $('yt-url').blur();
         A.resume();
-        if (KK.Demo && KK.Demo.active) { KK.toast('בסימולטור אין גישה ליוטיוב, אז מתנגן שיר לדוגמה', 3600); App.openYT(KK.Demo.ID, KK.Demo.TITLE); return; }
+        if (KK.Demo && KK.Demo.active) { KK.toast('הקישור תקין. בסימולטור יוטיוב חסום, אז מתנגן שיר לדוגמה. בטאבלט יתנגן השיר שלכם.', 6000); App.openYT(KK.Demo.ID, KK.Demo.TITLE); return; }
         App.openYT(id, '');
       }
       $('yt-open').addEventListener('click', open);
