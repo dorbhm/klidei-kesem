@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">קלידי קסם</string>
+    <string name="mic_permission_denied">אין הרשאה למיקרופון</string>
+    <!-- GitHub "owner/repository" whose releases the "check for updates" button reads. Empty = updates switched off. -->
+    <string name="update_repo" translatable="false">dorbhm/klidei-kesem</string>
+</resources>

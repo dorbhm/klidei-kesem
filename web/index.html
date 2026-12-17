@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#17123f">
+<title>קלידי קסם</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="oldwv" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;background:#17123f;color:#fff;font:20px sans-serif;padding:40px;text-align:center">
+  צריך לעדכן את "Android System WebView" (או Chrome) בחנות Play כדי להפעיל את קלידי קסם.
+</div>
+<script>
+/* plain ES5 on purpose: shows a message instead of a blank screen on a very old WebView */
+(function () {
+  var ok = true;
+  try {
+    var canEval = true;
+    try { new Function('return 1'); } catch (e0) { canEval = false; }     // a content-security policy may forbid eval: then skip the syntax probe
+    if (canEval) { new Function('class A{}; var f = async function(){}; var s = `x`; return [1].includes(1);')() || (ok = false); }
+    if (!(window.Promise && window.PointerEvent && Object.assign && Array.prototype.includes)) ok = false;
+    if (!(window.CSS && CSS.supports && CSS.supports('width', 'clamp(1px,2px,3px)'))) ok = false;
+  } catch (e) { ok = false; }
+  if (!ok) document.getElementById('oldwv').style.display = 'block';
+  window.__kkOk = ok;
+})();
+</script>
+
+<div id="app">
+
+  <!-- ============================== HOME ============================== -->
+  <section class="screen" id="scr-home">
+    <header class="home-top">
+      <span class="home-btns"><button class="ibtn" id="btn-settings" aria-label="הגדרות">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.9 5.4.1-1.9-.1-1.9 2-1.5-2-3.5-2.4 1a8 8 0 0 0-3.2-1.9L15 1.6h-4l-.4 2.6a8 8 0 0 0-3.2 1.9l-2.4-1-2 3.5 2 1.5L5 12l.1 1.9-2 1.5 2 3.5 2.4-1a8 8 0 0 0 3.2 1.9l.4 2.6h4l.4-2.6a8 8 0 0 0 3.2-1.9l2.4 1 2-3.5-2.2-1.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="ibtn" id="btn-update" aria-label="בדיקת עדכונים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
+      <div class="starcount" aria-label="כוכבים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8Z"/></svg><bdi id="home-stars">0</bdi></div>
+    </header>
+    <div class="home-main">
+      <div class="hero">
+        <div class="kid"><img src="img/kid.jpg" alt="" width="180" height="180"><div><small>האפליקציה של</small><b>קורן משה בן חמו</b></div></div>
+        <h1 class="logo" id="logo" aria-label="קלידי קסם"></h1>
+        <p class="tag">לומדים לנגן, תו אחרי תו</p>
+      </div>
+      <button class="cta" id="home-cta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg>
+        <span><b id="home-cta-t">מתחילים לנגן</b><small id="home-cta-s"></small></span>
+      </button>
+      <nav class="tiles">
+        <button class="tile t-songs" data-go="songs">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 34V11l20-4v22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13" cy="35" rx="6" ry="5"/><ellipse cx="33" cy="30" rx="6" ry="5"/></svg>
+          <b>שירים</b><small id="tile-songs-s"></small>
+        </button>
+        <button class="tile t-yt" data-go="yt">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="9"/><path d="M20 17.5v13l12-6.5Z" fill="#fff"/></svg>
+          <b>שיר מיוטיוב</b><small>מדביקים קישור ומנגנים</small>
+        </button>
+        <button class="tile t-free" data-go="free">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="6"/><path d="M15 9v30M24 9v30M33 9v30" stroke="#17123f" stroke-width="2"/><path d="M12 9h6v17h-6zM21 9h6v17h-6zM30 9h6v17h-6z" fill="#17123f"/></svg>
+          <b>נגינה חופשית</b><small>סתם לנגן בכיף</small>
+        </button>
+      </nav>
+    </div>
+    <div class="home-keys" id="home-keys" dir="ltr" aria-label="קלידים לנגינה"></div>
+  </section>
+
+  <!-- ============================== SONGS ============================== -->
+  <section class="screen" id="scr-songs" hidden>
+    <header class="bar">
+      <button class="ibtn back" data-back aria-label="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2>שירים</h2>
+      <div class="starcount"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8Z"/></svg><bdi id="songs-stars">0</bdi></div>
+    </header>
+    <div class="scroll" id="songs-list"></div>
+  </section>
+
+  <!-- ============================== YOUTUBE LINK ============================== -->
+  <section class="screen" id="scr-yt" hidden>
+    <header class="bar">
+      <button class="ibtn back" data-back aria-label="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2>שיר מיוטיוב</h2>
+    </header>
+    <div class="scroll">
+      <div class="yt-entry">
+        <label for="yt-url">קישור לסרטון</label>
+        <div class="yt-row">
+          <input id="yt-url" dir="ltr" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtu.be/…">
+          <button class="kbtn ghost" id="yt-paste">הדבקה</button>
+          <button class="kbtn" id="yt-open">פתיחה</button>
+        </div>
+        <p class="yt-err" id="yt-err" hidden></p>
+        <div class="yt-demo" id="yt-demo" hidden><p>בסימולטור אין גישה ליוטיוב ולמיקרופון. השיר לדוגמה מראה איך זה עובד: האפליקציה מנתחת אותו, מזהה אקורדים ותווים, ואז הקוביות נופלות.</p><button class="kbtn" id="yt-demo-go">שיר לדוגמה</button></div>
+        <ol class="yt-steps">
+          <li>מדביקים קישור, או בוחרים ביוטיוב "שיתוף" ואז "קלידי קסם"</li>
+          <li>נותנים לאפליקציה להקשיב לשיר פעם אחת</li>
+          <li>מנגנים יחד עם הקוביות שנופלות אל הקלידים</li>
+        </ol>
+      </div>
+      <h3 id="yt-recent-h" hidden>השירים שלי</h3>
+      <div class="yt-recent" id="yt-recent"></div>
+    </div>
+  </section>
+
+  <!-- ============================== PLAY ============================== -->
+  <section class="screen" id="scr-play" hidden>
+    <header class="bar playbar">
+      <button class="ibtn back" data-back aria-label="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="ptitle" id="p-title"></div>
+      <div class="pctl" id="p-ctl"></div>
+    </header>
+    <div class="stage" id="stage">
+      <aside class="side" id="side" hidden>
+        <div class="ytbox" id="yt-holder"></div>
+        <div class="ytmsg" id="yt-msg" hidden></div>
+        <div class="chordrow">
+          <div class="chordnow" dir="ltr"><bdi id="yt-chord">–</bdi></div>
+          <div class="chordinfo">
+            <div class="chordhe" id="yt-chord-he">עוד אין אקורד</div>
+            <div class="chordnext"><span id="yt-next-l">הבא</span> <bdi dir="ltr" id="yt-next">–</bdi></div>
+          </div>
+          <div class="ytmeta">
+            <div class="bpm"><bdi dir="ltr" id="yt-bpm">–</bdi><small>קצב</small></div>
+          </div>
+        </div>
+        <div class="seg2" id="yt-mode" role="group">
+          <button data-act="ytmode" data-v="live"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>להקשיב לשיר</button>
+          <button data-act="ytmode" data-v="play"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v9M15 5v9" stroke="#17123f" stroke-width="3"/></svg>לנגן יחד</button>
+        </div>
+        <button class="kbtn ghost" data-act="ytchords" id="yt-chords-btn">האקורדים של השיר</button>
+        <div class="covrow"><div class="mic" id="yt-micbox" hidden title="עוצמת המיקרופון"><i id="yt-mic"></i></div><div class="cov"><canvas id="yt-cov" width="300" height="8"></canvas></div><bdi id="yt-covp">0%</bdi></div>
+        <div class="ytstatus" id="yt-status"></div>
+      </aside>
+      <div class="playcol" id="playcol">
+        <div class="playinner" id="playinner" dir="ltr">
+          <div class="rollwrap" id="rollwrap">
+            <canvas id="roll"></canvas>
+            <div class="prog" id="p-progw"><i id="p-prog"></i></div>
+            <div class="hud" id="p-hud" dir="rtl" hidden><span class="hs"><small>ניקוד</small><bdi dir="ltr" id="p-score">0</bdi></span><span class="hc" id="p-combo" hidden></span></div>
+            <div class="count" id="p-count" hidden></div>
+            <div class="rollmsg" id="p-msg" dir="rtl" hidden></div>
+          </div>
+          <div class="keys" id="keys"></div>
+        </div>
+        <!-- overlays that belong to the play column only (never cover the video) -->
+        <div class="pov" id="p-sheet" dir="rtl" hidden>
+          <div class="sheetcard">
+            <h3>איך מנגנים?</h3>
+            <div class="pick" id="pick-practice">
+              <button data-v="watch"><span>👀</span><b>תראו לי</b><small>האפליקציה מנגנת</small></button>
+              <button data-v="learn"><span>🐢</span><b>לאט לאט</b><small>השיר מחכה לך</small></button>
+              <button data-v="play"><span>🚀</span><b>בקצב!</b><small>עם כוכבים</small></button>
+            </div>
+            <div class="pick" id="pick-hand">
+              <button data-v="melody"><span>🎵</span><b>מנגינה</b><small>יד ימין</small></button>
+              <button data-v="chords"><span>🎹</span><b>ליווי</b><small>יד שמאל</small></button>
+              <button data-v="both"><span>🙌</span><b>שתי ידיים</b><small>הכול יחד</small></button>
+            </div>
+            <div class="pick small" id="pick-speed">
+              <button data-v="0.5"><b>לאט</b><small><bdi dir="ltr">50%</bdi></small></button>
+              <button data-v="0.75"><b>בינוני</b><small><bdi dir="ltr">75%</bdi></small></button>
+              <button data-v="1"><b>רגיל</b><small><bdi dir="ltr">100%</bdi></small></button>
+            </div>
+            <div class="mrow">
+              <button class="mtog" id="pick-metro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 3h5.6l3.7 17a1 1 0 0 1-1 1.2H6.5a1 1 0 0 1-1-1.2L9.2 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 17 17.5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.7"/></svg><span id="pick-metro-t">מטרונום כבוי</span></button>
+              <label class="mvol"><span>עוצמה</span><input type="range" id="pick-mvol" min="0" max="100" step="5" value="60" dir="ltr" aria-label="עוצמת המטרונום"><bdi dir="ltr" id="pick-mvol-v">60%</bdi></label>
+            </div>
+            <button class="kbtn big" id="pick-go">מתחילים</button>
+          </div>
+        </div>
+        <div class="pov" id="p-result" dir="rtl" hidden>
+          <div class="sheetcard center">
+            <div class="stars" id="r-stars" dir="ltr"></div>
+            <h3 id="r-title">כל הכבוד!</h3>
+            <p id="r-sub"></p>
+            <div class="rscore" id="r-score" hidden></div>
+            <div class="rbtns">
+              <button class="kbtn ghost" id="r-again">עוד פעם</button>
+              <button class="kbtn" id="r-next">שיר חדש</button>
+            </div>
+          </div>
+        </div>
+        <div class="pov" id="p-chords" dir="rtl" hidden>
+          <div class="sheetcard wide">
+            <header><h3>האקורדים של השיר</h3><button class="ibtn" id="chords-close" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></header>
+            <p class="dim" id="chords-sub"></p>
+            <div class="chordgrid" id="chords-grid"></div>
+            <p class="dim" id="chords-order" dir="ltr"></p>
+          </div>
+        </div>
+        <div class="pov" id="p-mic" dir="rtl" hidden>
+          <div class="sheetcard center">
+            <div class="bigicon">🎤</div>
+            <h3>האפליקציה תקשיב לשיר</h3>
+            <p>כדי לזהות את האקורדים צריך להקשיב לשיר דרך המיקרופון. שום דבר לא מוקלט ולא נשלח.</p>
+            <p class="dim">הגבירו את הווליום ונתקו אוזניות. בהאזנה הראשונה האקורדים מופיעים תוך כדי השיר, ובפעם הבאה הם כבר יגיעו מראש כקוביות.</p>
+            <div class="rbtns">
+              <button class="kbtn ghost" id="mic-no">לא עכשיו</button>
+              <button class="kbtn" id="mic-yes">מתחילים להקשיב</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SETTINGS ============================== -->
+  <div class="overlay" id="ov-settings" hidden>
+    <div class="sheetcard wide">
+      <header><h3>הגדרות</h3><button class="ibtn" id="set-close" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></header>
+      <div class="setrow upd">
+        <div class="updrow"><span class="updver">גרסה <bdi dir="ltr" id="upd-ver"></bdi></span><button class="kbtn" id="upd-check">בדיקת עדכונים</button></div>
+        <p class="updmsg" id="upd-msg" hidden></p>
+        <p class="updnotes" id="upd-notes" hidden></p>
+        <div class="updbar" id="upd-bar" dir="ltr" hidden><i></i></div>
+        <button class="kbtn" id="upd-get" hidden>הורדה והתקנה</button>
+      </div>
+      <div class="setrow"><label>שמות התווים על הקלידים</label>
+        <div class="seg" id="set-labels"><button data-v="he">דּוֹ רֶה מִי</button><button data-v="en"><bdi dir="ltr">C D E</bdi></button><button data-v="none">בלי</button></div></div>
+      <div class="setrow"><label>צבעי הקוביות</label>
+        <div class="seg" id="set-colors"><button data-v="clean">נקי</button><button data-v="rainbow">צבע לכל תו</button></div></div>
+      <div class="setrow"><label>צליל</label>
+        <div class="seg" id="set-sound"><button data-v="piano">פסנתר</button><button data-v="bells">פעמונים</button><button data-v="organ">אורגן</button></div></div>
+      <div class="setrow"><label>מטרונום</label>
+        <div class="seg" id="set-metro"><button data-v="off">כבוי</button><button data-v="on">פועל</button></div></div>
+      <div class="setrow"><label for="set-mvol">עוצמת המטרונום <bdi dir="ltr" id="set-mvol-v">60%</bdi></label>
+        <input type="range" id="set-mvol" min="0" max="100" step="5" value="60" dir="ltr">
+        <small>כפתור המטרונום נמצא בכל מסך נגינה: שירים, יוטיוב ונגינה חופשית.</small></div>
+      <div class="setrow"><label for="set-sync">סנכרון הקוביות ביוטיוב <bdi dir="ltr" id="set-sync-v">0.00</bdi> שנ׳</label>
+        <input type="range" id="set-sync" min="-0.5" max="0.5" step="0.05" value="0" dir="ltr">
+        <small>אם הקוביות מגיעות מאוחר מדי, הזיזו שמאלה. מוקדם מדי, ימינה.</small></div>
+      <div class="setrow"><button class="kbtn ghost danger" id="set-reset">איפוס כוכבים ושירי יוטיוב</button></div>
+      <details class="diag"><summary>מידע טכני</summary><pre id="set-diag" dir="ltr"></pre><button class="kbtn ghost" id="set-copy">העתקת הדוח</button></details>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="js/music.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/dsp.js"></script>
+<script src="js/ytlink.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/roll.js"></script>
+<script src="js/game.js"></script>
+<script src="js/listener.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/ytmode.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

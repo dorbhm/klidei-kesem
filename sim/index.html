@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קלידי קסם – סימולטור</title>
+<meta name="claude:search" content="סימולטור של קלידי קסם, אפליקציה ללימוד פסנתר לילדים בעברית. בתוך מסגרת של טאבלט לרוחב רצה האפליקציה עצמה: שירים עם קוביות צבעוניות שנופלות אל הקלידים, נגינה חופשית, ניקוד וכוכבים, ושיר לדוגמה שמדגים זיהוי אקורדים. Piano learning app simulator with falling notes, Synthesia style.">
+<style>
+  :root{--bg:#101016;--panel:#1b1b25;--text:#ecebf6;--muted:#a09fb5;--sun:#ffc531;--ink:#1c1740;--line:rgba(255,255,255,.14)}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:radial-gradient(1200px 700px at 50% -10%,#24243a 0%,var(--bg) 60%);color:var(--text);
+    font-family:"Rubik","Heebo","Noto Sans Hebrew",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  button{font:inherit;color:inherit;border:0;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .top{flex:none;display:flex;align-items:center;flex-wrap:wrap;padding:10px 14px}
+  .top h1{font-size:19px;font-weight:700;margin:0;flex:1;white-space:nowrap}
+  .top h1 small{font-weight:400;color:var(--muted);font-size:15px;margin-inline-start:6px}
+  .seg{display:inline-flex;background:rgba(0,0,0,.35);border-radius:12px;padding:3px;margin-inline-start:10px}
+  .seg button{background:none;min-height:38px;padding:4px 14px;border-radius:9px;color:var(--muted);font-size:14.5px}
+  .seg button.on{background:var(--sun);color:var(--ink);font-weight:700}
+  .btn{background:var(--panel);border:1px solid var(--line);min-height:44px;padding:4px 16px;border-radius:12px;margin-inline-start:10px;font-size:14.5px}
+</style>
+<header class="top">
+  <h1>קלידי קסם <small>סימולטור</small></h1>
+  <div class="seg" role="group" aria-label="מכשיר">
+    <button data-d="tablet" class="on">טאבלט לרוחב</button>
+    <button data-d="phone">טלפון לרוחב</button>
+  </div>
+  <button class="btn" id="fs">מסך מלא</button>
+</header>
+
+<style>
+  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 10px;direction:ltr}
+  #stage:fullscreen{background:#000;padding:0}
+  #bezel{background:#07070a;border-radius:26px;padding:14px;box-shadow:0 0 0 2px #2a2a36,0 30px 70px rgba(0,0,0,.6);position:relative;flex:none}
+  #bezel::after{content:"";position:absolute;left:5px;top:50%;width:5px;height:5px;margin-top:-2px;border-radius:50%;background:#2c2c3a}
+  #wrap{position:relative;overflow:hidden;border-radius:8px;background:#0d092b}
+  #fr{position:absolute;left:0;top:0;border:0;transform-origin:0 0;display:block;background:#0d092b}
+</style>
+<main id="stage">
+  <div id="bezel"><div id="wrap">
+    <iframe id="fr" name="kk-sim" src="app/index.html" title="קלידי קסם" allow="autoplay; fullscreen"></iframe>
+  </div></div>
+</main>
+
+<style>
+  .note{flex:none;padding:8px 16px 12px;color:var(--muted);font-size:13.5px;line-height:1.45;text-align:center;max-width:980px;margin:0 auto}
+  .note b{color:var(--text);font-weight:600}
+</style>
+<footer class="note">
+  <b>לוחצים על מסך הטאבלט כדי לנגן</b> (עם קול פועל). זו האפליקציה עצמה, אותו קוד שבתוך ה‑APK.
+  כאן בסימולטור אין גישה ליוטיוב ולמיקרופון, ולכן במסך "שיר מיוטיוב" מתנגן שיר לדוגמה; במכשיר זה הנגן של יוטיוב.
+</footer>
+
+<script>
+(function () {
+  var DEV = { tablet: [1280, 800], phone: [844, 390] }, cur = 'tablet', B = 14;
+  var stage = document.getElementById('stage'), bezel = document.getElementById('bezel'), wrap = document.getElementById('wrap'), fr = document.getElementById('fr');
+  function fit() {
+    var d = DEV[cur], w = d[0], h = d[1], full = document.fullscreenElement === stage;
+    var pad = full ? 0 : B, aw = stage.clientWidth - (full ? 0 : 20) - 2 * pad, ah = stage.clientHeight - (full ? 0 : 8) - 2 * pad;
+    var s = Math.max(0.15, Math.min(aw / w, ah / h, 3));
+    bezel.style.padding = pad + 'px'; bezel.style.borderRadius = full ? '0' : '26px';
+    wrap.style.width = Math.floor(w * s) + 'px'; wrap.style.height = Math.floor(h * s) + 'px';
+    fr.style.width = w + 'px'; fr.style.height = h + 'px'; fr.style.transform = 'scale(' + s + ')';
+    // tell the app how much it is zoomed, so the falling blocks are drawn at the screen's real resolution
+    try { if (fr.contentWindow && fr.contentWindow.KK) fr.contentWindow.KK.pixelScale = s; } catch (e) { /* ignore */ }
+  }
+  var btns = document.querySelectorAll('.seg button');
+  for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+    cur = this.getAttribute('data-d');
+    for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('on', btns[j] === this);
+    fit();
+  });
+  document.getElementById('fs').addEventListener('click', function () {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (stage.requestFullscreen) { var p = stage.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+    } catch (e) { /* the viewer may refuse fullscreen */ }
+  });
+  document.addEventListener('fullscreenchange', function () { setTimeout(fit, 60); });
+  window.addEventListener('resize', fit);
+  fr.addEventListener('load', fit);
+  fit();
+})();
+</script>
+</body>
+</html>

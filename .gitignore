@@ -1,0 +1,11 @@
+node_modules/
+out/
+android/tools/
+android/build/
+android/keystore/
+android/sample_web/
+sim/app
+test/qa/
+*.jks
+*.keystore
+password.txt
