@@ -24,7 +24,8 @@ import java.net.URL;
 import java.util.Locale;
 
 /**
- * In-app updates from the project's public GitHub releases.
+ * In-app updates from the project's public GitHub repository: dist/latest.json + the APK next to it,
+ * or, when that file is absent, the latest GitHub release.
  *
  * check()    asks GitHub for the latest release and compares its tag with the installed version.
  * download() fetches the release's .apk and hands it to the system installer, which asks the user to confirm.
@@ -92,6 +93,25 @@ final class Updater {
         new Thread(() -> {
             HttpURLConnection c = null;
             try {
+                // 1) the repository's own dist/latest.json (published by a plain push)
+                String base = "https://raw.githubusercontent.com/" + repo + "/main/dist/";
+                c = open(base + "latest.json?t=" + (System.currentTimeMillis() / 60000));
+                int mh = c.getResponseCode();
+                if (mh == 200) {
+                    JSONObject m = new JSONObject(read(c.getInputStream(), 200_000));
+                    String ver = m.optString("version", ""), file = m.optString("apk", ""), mnotes = m.optString("notes", "");
+                    if (mnotes.length() > 500) mnotes = mnotes.substring(0, 500) + "…";
+                    long msize = m.optLong("size", 0);
+                    String cur = versionName();
+                    boolean mnewer = Versions.compare(ver, cur) > 0 && m.optLong("code", Long.MAX_VALUE) > versionCode();
+                    if (mnewer && !file.matches("[A-Za-z0-9_.-]+\\.apk")) { error("noapk", Versions.clean(ver)); return; }
+                    apkUrl = mnewer ? base + file : null; apkSize = msize;
+                    emit(new JSONObject().put("stage", "checked").put("newer", mnewer).put("latest", Versions.clean(ver))
+                            .put("current", cur).put("notes", mnotes).put("size", msize));
+                    return;
+                }
+                c.disconnect();
+                // 2) otherwise the latest GitHub release
                 c = open("https://api.github.com/repos/" + repo + "/releases/latest");
                 c.setRequestProperty("Accept", "application/vnd.github+json");
                 int http = c.getResponseCode();

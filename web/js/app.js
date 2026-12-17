@@ -3,7 +3,7 @@
   'use strict';
   var KK = root.KK = root.KK || {};
   var M = KK.Music, A = KK.Audio;
-  KK.VERSION = '1.1.0';
+  KK.VERSION = '1.2.1';
 
   function $(id) { return document.getElementById(id); }
   KK.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
